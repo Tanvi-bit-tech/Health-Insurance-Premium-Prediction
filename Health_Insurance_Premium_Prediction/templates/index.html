@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Insurance Premium Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <span class="navbar-brand fw-semibold">HealthCare<span class="brand-dot">.</span></span>
+            <span class="navbar-text text-white-50">Premium Estimator</span>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center align-items-center g-4">
+            <div class="col-lg-5">
+                <p class="eyebrow">SMART ESTIMATION TOOL</p>
+                <h1 class="display-5 fw-bold mb-3">Health Insurance<br><span class="heading-accent">Premium Prediction</span></h1>
+                <p class="lead text-secondary">Enter the details below to estimate health insurance charges using a machine learning model.</p>
+                <div class="info-panel mt-4">
+                    <div class="info-icon">✓</div>
+                    <div>
+                        <strong>Quick and simple</strong>
+                        <p class="mb-0 text-secondary small">Fill in five details to get an estimated amount.</p>
+                    </div>
+                </div>
+                <p class="small text-secondary mt-4">This is an educational prediction project, not an official insurance quote.</p>
+            </div>
+
+            <div class="col-lg-6 offset-lg-1">
+                <div class="form-card">
+                    <h2 class="h4 fw-bold mb-1">Your details</h2>
+                    <p class="text-secondary small mb-4">All fields are required.</p>
+
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endif %}
+
+                    <form action="/predict" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="age" name="age" min="1" max="120" required value="{{ submitted.age if submitted else '' }}" placeholder="e.g. 30">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="sex" class="form-label">Sex</label>
+                                <select class="form-select" id="sex" name="sex" required>
+                                    <option value="" disabled {% if not submitted %}selected{% endif %}>Select sex</option>
+                                    <option value="female" {% if submitted and submitted.sex == 'female' %}selected{% endif %}>Female</option>
+                                    <option value="male" {% if submitted and submitted.sex == 'male' %}selected{% endif %}>Male</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bmi" class="form-label">BMI</label>
+                                <input type="number" class="form-control" id="bmi" name="bmi" min="0.1" max="100" step="0.01" required value="{{ submitted.bmi if submitted else '' }}" placeholder="e.g. 25.5">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="children" class="form-label">Number of children</label>
+                                <input type="number" class="form-control" id="children" name="children" min="0" max="20" required value="{{ submitted.children if submitted else '' }}" placeholder="e.g. 1">
+                            </div>
+                            <div class="col-12">
+                                <label for="smoker" class="form-label">Smoking status</label>
+                                <select class="form-select" id="smoker" name="smoker" required>
+                                    <option value="" disabled {% if not submitted %}selected{% endif %}>Select smoking status</option>
+                                    <option value="yes" {% if submitted and submitted.smoker == 'yes' %}selected{% endif %}>Smoker</option>
+                                    <option value="no" {% if submitted and submitted.smoker == 'no' %}selected{% endif %}>Non-smoker</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-semibold">Predict Premium <span aria-hidden="true">→</span></button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {% if prediction is not none %}
+                    <div class="result-panel mt-4" aria-live="polite">
+                        <p class="mb-1 small text-secondary">Estimated insurance charges</p>
+                        <div class="result-amount">${{ "{:,.2f}".format(prediction) }}</div>
+                        <p class="small text-secondary mb-0 mt-2">This estimate is based on the model trained in your notebook.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container text-center py-4 small text-secondary">
+        Health Insurance Premium Prediction · Machine Learning + FastAPI
+    </footer>
+</body>
+</html>
